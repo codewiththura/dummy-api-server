@@ -94,6 +94,7 @@ describe("Authentication & Token Alignment Tests", () => {
     assert.ok(data.user);
     assert.ok(data.token);
     assert.equal(data.user.id, 2);
+    assert.equal(data.user._id, 2);
     assert.equal(data.user.username, "maythin");
     assert.equal(data.user.password, undefined);
   });
@@ -145,6 +146,7 @@ describe("Authentication & Token Alignment Tests", () => {
     assert.equal(meRes.status, 200);
     const meUser = await meRes.json();
     assert.equal(meUser.id, 2);
+    assert.equal(meUser._id, 2);
     assert.equal(meUser.name, "May Thin");
     assert.equal(meUser.email, "maythin@example.com");
   });
@@ -167,6 +169,8 @@ describe("Authentication & Token Alignment Tests", () => {
     const data = await res.json();
     assert.ok(data.user);
     assert.ok(data.token);
+    assert.ok(data.user.id);
+    assert.equal(data.user._id, data.user.id);
     assert.equal(data.user.email, uniqueEmail);
     assert.equal(data.user.name, "Test Developer");
     assert.equal(data.user.password, undefined);

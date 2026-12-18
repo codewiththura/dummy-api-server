@@ -56,10 +56,57 @@ describe("Social App Mock Backend API Tests", () => {
 
     const user1 = users.find((u) => u.id === 1);
     assert.ok(user1);
+    assert.equal(user1._id, 1);
     assert.equal(user1.username, "thura");
     assert.equal(user1.email, "thura@example.com");
     // Ensure password is not exposed
     assert.equal(user1.password, undefined);
+  });
+
+  test("GET /api/users/:id, PUT /api/users/:id, and DELETE /api/users/:id include _id", async () => {
+    const getRes = await fetch(`${BASE_URL}/api/users/6`);
+    assert.equal(getRes.status, 200);
+    const fetchedUser = await getRes.json();
+    assert.equal(fetchedUser.id, 6);
+    assert.equal(fetchedUser._id, 6);
+
+    const putRes = await fetch(`${BASE_URL}/api/users/6`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Su Su Updated", _id: 9999 }),
+    });
+    assert.equal(putRes.status, 200);
+    const updatedUser = await putRes.json();
+    assert.equal(updatedUser.id, 6);
+    assert.equal(updatedUser._id, 6);
+    assert.equal(updatedUser.name, "Su Su Updated");
+
+    const delRes = await fetch(`${BASE_URL}/api/users/6`, { method: "DELETE" });
+    assert.equal(delRes.status, 200);
+    const deletedPayload = await delRes.json();
+    assert.equal(deletedPayload.success, true);
+    assert.equal(deletedPayload.deletedUser.id, 6);
+    assert.equal(deletedPayload.deletedUser._id, 6);
+  });
+
+  test("GET /api/posts and GET /api/posts/:id include _id on posts and populated author", async () => {
+    const listRes = await fetch(`${BASE_URL}/api/posts`);
+    assert.equal(listRes.status, 200);
+    const list = await listRes.json();
+    assert.ok(Array.isArray(list) && list.length > 0);
+    for (const post of list) {
+      assert.equal(post._id, post.id);
+      assert.ok(post.author);
+      assert.equal(post.author._id, post.author.id);
+    }
+
+    const detailRes = await fetch(`${BASE_URL}/api/posts/1`);
+    assert.equal(detailRes.status, 200);
+    const detail = await detailRes.json();
+    assert.equal(detail.id, 1);
+    assert.equal(detail._id, 1);
+    assert.equal(detail.author.id, 1);
+    assert.equal(detail.author._id, 1);
   });
 
   test("POST /api/posts defaults to userId 1 when unauthenticated", async () => {
@@ -74,9 +121,79 @@ describe("Social App Mock Backend API Tests", () => {
 
     assert.equal(res.status, 201);
     const post = await res.json();
+    assert.equal(post._id, post.id);
     assert.equal(post.userId, 1);
     assert.equal(post.author?.name, "Thura");
+    assert.equal(post.author?._id, 1);
     assert.equal(post.title, "Test Post Without Auth");
+  });
+
+  test("PUT, archive, save, and DELETE /api/posts/:id include _id on post and populated author", async () => {
+    const updateRes = await fetch(`${BASE_URL}/api/posts/1`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Updated React Guide" }),
+    });
+    assert.equal(updateRes.status, 200);
+    const updated = await updateRes.json();
+    assert.equal(updated._id, 1);
+    assert.equal(updated.author._id, 1);
+
+    const archiveRes = await fetch(`${BASE_URL}/api/posts/1/archive`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isArchived: false }),
+    });
+    assert.equal(archiveRes.status, 200);
+    const archived = await archiveRes.json();
+    assert.equal(archived._id, 1);
+    assert.equal(archived.author._id, 1);
+
+    const saveRes = await fetch(`${BASE_URL}/api/posts/2/save`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    assert.equal(saveRes.status, 200);
+    const saved = await saveRes.json();
+    assert.equal(saved._id, 2);
+    assert.equal(saved.author._id, 2);
+
+    // Create a disposable post and delete it
+    const createRes = await fetch(`${BASE_URL}/api/posts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Temp Post" }),
+    });
+    const created = await createRes.json();
+
+    const delRes = await fetch(`${BASE_URL}/api/posts/${created.id}`, {
+      method: "DELETE",
+    });
+    assert.equal(delRes.status, 200);
+    const deleted = await delRes.json();
+    assert.equal(deleted.deletedPost._id, created.id);
+    assert.equal(deleted.deletedPost.author._id, 1);
+  });
+
+  test("GET and POST /api/posts/:postId/comments include _id", async () => {
+    const listRes = await fetch(`${BASE_URL}/api/posts/1/comments`);
+    assert.equal(listRes.status, 200);
+    const list = await listRes.json();
+    assert.ok(Array.isArray(list) && list.length >= 2);
+    for (const comment of list) {
+      assert.equal(comment._id, comment.id);
+    }
+
+    const createRes = await fetch(`${BASE_URL}/api/posts/1/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body: "Great explanation!" }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created._id, created.id);
+    assert.equal(created.body, "Great explanation!");
   });
 
   test("POST /api/posts/:id/like defaults to user 1 when no userId is passed", async () => {
@@ -88,6 +205,8 @@ describe("Social App Mock Backend API Tests", () => {
 
     assert.equal(res.status, 200);
     const post = await res.json();
+    assert.equal(post._id, 2);
+    assert.equal(post.author._id, 2);
     // Post 2 originally had likes: [1, 3, 4]
     // Toggling as user 1 removes user 1 from likes
     assert.ok(Array.isArray(post.likes));
@@ -139,6 +258,7 @@ describe("Social App Mock Backend API Tests", () => {
     assert.ok(data.avatarUrl.includes("blob.vercel-storage.com"));
     assert.ok(data.fullUrl.includes("blob.vercel-storage.com"));
     assert.equal(data.user.id, 1);
+    assert.equal(data.user._id, 1);
     assert.equal(data.user.avatarUrl, data.avatarUrl);
 
     // Verify zero local files created on disk
@@ -162,6 +282,8 @@ describe("Social App Mock Backend API Tests", () => {
     assert.ok(data.imageUrl.includes("blob.vercel-storage.com"));
     assert.ok(data.fullUrl.includes("blob.vercel-storage.com"));
     assert.equal(data.post.id, 1);
+    assert.equal(data.post._id, 1);
+    assert.equal(data.post.author._id, 1);
     assert.equal(data.post.imageUrl, data.imageUrl);
   });
 
@@ -173,6 +295,7 @@ describe("Social App Mock Backend API Tests", () => {
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.ok(data.message.includes("User profile photo removed successfully"));
+    assert.equal(data.user._id, 1);
     assert.ok(data.user.avatarUrl.includes("pravatar.cc"));
   });
 
