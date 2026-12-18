@@ -123,7 +123,7 @@ app.use("/api", formRoutes);
 // 6. Start Server
 // ==========================================
 const server = app.listen(PORT, () => {
-  console.log(`Server running at ${PORT}`);
+  console.log(`Server running at http://localhost:${PORT}`);
 });
 
 export {
