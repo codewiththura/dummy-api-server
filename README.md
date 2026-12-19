@@ -80,14 +80,14 @@ Upon server startup, the in-memory database is automatically populated with the 
 
 All pre-seeded test accounts share the default password: **`password123`**.
 
-|        ID         | Name     | Username  | Email                 | Default Avatar                        | Bio                                                     |
-| :---------------: | :------- | :-------- | :-------------------- | :------------------------------------ | :------------------------------------------------------ |
-| **1** _(Default)_ | Thura    | `thura`   | `thura@example.com`   | `https://i.pravatar.cc/150?img=68`    | Passionate React & Node.js Developer.                   |
-|       **2**       | May Thin | `maythin` | `maythin@example.com` | `https://i.pravatar.cc/150?u=maythin` | Frontend UI/UX enthusiast and technical writer.         |
-|       **3**       | Zaw Min  | `zawmin`  | `zawmin@example.com`  | `https://i.pravatar.cc/150?u=zawmin`  | Fullstack engineer passionate about clean architecture. |
-|       **4**       | Hla Hla  | `hlahla`  | `hlahla@example.com`  | `https://i.pravatar.cc/150?u=hlahla`  | Mobile and Single Page Application enthusiast.          |
-|       **5**       | Kyaw Thu | `kyawthu` | `kyawthu@example.com` | `https://i.pravatar.cc/150?u=kyawthu` | Software Architect & Tech Instructor.                   |
-|       **6**       | Su Su    | `susu`    | `susu@example.com`    | `https://i.pravatar.cc/150?u=susu`    | React and Next.js Frontend Developer.                   |
+|        ID         | Name     | Username  | Email                 | Bio                                                     |
+| :---------------: | :------- | :-------- | :-------------------- | :------------------------------------------------------ |
+| **1** _(Default)_ | Thura    | `thura`   | `thura@example.com`   | Passionate React & Node.js Developer.                   |
+|       **2**       | May Thin | `maythin` | `maythin@example.com` | Frontend UI/UX enthusiast and technical writer.         |
+|       **3**       | Zaw Min  | `zawmin`  | `zawmin@example.com`  | Fullstack engineer passionate about clean architecture. |
+|       **4**       | Hla Hla  | `hlahla`  | `hlahla@example.com`  | Mobile and Single Page Application enthusiast.          |
+|       **5**       | Kyaw Thu | `kyawthu` | `kyawthu@example.com` | Software Architect & Tech Instructor.                   |
+|       **6**       | Su Su    | `susu`    | `susu@example.com`    | React and Next.js Frontend Developer.                   |
 
 ### Pre-Seeded Posts
 
@@ -294,9 +294,9 @@ Building forms in web and mobile applications often requires verifying that inpu
 
 To provide a dedicated sandbox for form testing, the server includes dedicated form testing endpoints:
 
-- `POST /api/forms/submit` (primary)
-- `POST /api/forms/test` (alias)
-- `POST /api/form-submit` (alias)
+- `POST /forms/submit` (primary)
+- `POST /forms/test` (alias)
+- `POST /form-submit` (alias)
 
 ### Zero-Validation & Zero-Persistence Model
 
@@ -361,7 +361,7 @@ If testers are submitting directly from a raw HTML form in a web browser without
 
 ```html
 <form
-  action="http://localhost:5000/api/forms/submit?format=html"
+  action="http://localhost:5000/forms/submit?format=html"
   method="POST"
   enctype="multipart/form-data"
 >
@@ -413,7 +413,7 @@ When submitted, the browser will render a sleek, responsive visual report contai
   - `POST /api/users/:id/photo` (aliases: `/api/users/:id/avatar`, `/api/upload/user/:id`)
   - `POST /api/posts/:id/photo` (aliases: `/api/posts/:id/image`, `/api/upload/post/:id`)
 - **Form Testing & Echo System**:
-  - `POST /api/forms/submit` (aliases: `/api/forms/test`, `/api/form-submit`)
+  - `POST /forms/submit` (aliases: `/forms/test`, `/form-submit`)
   - Universal parsing: handles URL-encoded, JSON, and multipart form submissions with file attachments.
   - Zero-persistence echo mode: returns parsed fields and file metadata for testing without saving to database or disk.
   - Optional visual inspection report via `?format=html`.
@@ -1238,9 +1238,9 @@ All endpoints return standard HTTP status codes (`200 OK`, `201 Created`, `400 B
 
 ### Form Testing & Echo Endpoints
 
-#### Submit / Echo Form Data — `POST` / `GET` / `PUT` / `PATCH` `/api/forms/submit`
+#### Submit / Echo Form Data — `POST` / `GET` / `PUT` / `PATCH` `/forms/submit`
 
-- **Aliases**: `/api/forms/test`, `/api/form-submit`
+- **Aliases**: `/forms/test`, `/form-submit`
 - **Content-Types**: `application/x-www-form-urlencoded`, `application/json`, `multipart/form-data`
 - **Query Parameter**: `?format=html` (renders styled visual dashboard inside browser)
 - **Response (`200 OK`)**:
@@ -1448,7 +1448,7 @@ Response:
   "userId": 1,
   "title": "Exploring Node.js Mock Server",
   "body": "Testing post creation without an authentication token!",
-  "imageUrl": "https://picsum.photos/seed/1729234567890/600/350",
+  "imageUrl": null,
   "likes": [],
   "likesCount": 0,
   "savedBy": [],
@@ -1606,7 +1606,7 @@ Response (`404 Not Found`):
 Use a standard raw HTML `<form>` to test text fields, radios, checkboxes, and select menus:
 
 ```html
-<form action="http://localhost:5000/api/forms/submit" method="POST">
+<form action="http://localhost:5000/forms/submit" method="POST">
   <label>Username: <input type="text" name="username" value="johndoe" /></label
   ><br />
   <label
@@ -1630,7 +1630,7 @@ Use a standard raw HTML `<form>` to test text fields, radios, checkboxes, and se
 Testing via **cURL**:
 
 ```bash
-curl -X POST http://localhost:5000/api/forms/submit \
+curl -X POST http://localhost:5000/forms/submit \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "username=johndoe&email=john%40example.com&role=developer&newsletter=yes"
 ```
@@ -1670,7 +1670,7 @@ const formData = {
   notifications: true,
 };
 
-const response = await fetch("http://localhost:5000/api/forms/submit", {
+const response = await fetch("http://localhost:5000/forms/submit", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(formData),
@@ -1709,7 +1709,7 @@ HTML Form with file attachment:
 
 ```html
 <form
-  action="http://localhost:5000/api/forms/submit"
+  action="http://localhost:5000/forms/submit"
   method="POST"
   enctype="multipart/form-data"
 >
@@ -1722,7 +1722,7 @@ HTML Form with file attachment:
 Using **cURL**:
 
 ```bash
-curl -X POST http://localhost:5000/api/forms/submit \
+curl -X POST http://localhost:5000/forms/submit \
   -F "feedbackTitle=Great API!" \
   -F "screenshot=@/path/to/screenshot.png"
 ```
@@ -1757,7 +1757,7 @@ Response:
 
 ### 9. Browser In-Place Visual Inspection (`?format=html`)
 
-When testing directly inside a browser without opening developer tools, submit to `http://localhost:5000/api/forms/submit?format=html`.
+When testing directly inside a browser without opening developer tools, submit to `http://localhost:5000/forms/submit?format=html`.
 
 The server responds with an HTML page featuring:
 

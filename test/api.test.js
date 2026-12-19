@@ -126,6 +126,7 @@ describe("Social App Mock Backend API Tests", () => {
     assert.equal(post.author?.name, "Thura");
     assert.equal(post.author?._id, 1);
     assert.equal(post.title, "Test Post Without Auth");
+    assert.equal(post.imageUrl, null);
   });
 
   test("PUT, archive, save, and DELETE /api/posts/:id include _id on post and populated author", async () => {
@@ -308,14 +309,14 @@ describe("Social App Mock Backend API Tests", () => {
     assert.ok(data.serverDiskStorage.includes("disabled"));
   });
 
-  test("POST /api/forms/submit handles application/x-www-form-urlencoded HTML forms", async () => {
+  test("POST /forms/submit handles application/x-www-form-urlencoded HTML forms", async () => {
     const params = new URLSearchParams();
     params.append("username", "tester_alex");
     params.append("email", "alex@test.com");
     params.append("newsletter", "true");
     params.append("age", "25");
 
-    const res = await fetch(`${BASE_URL}/api/forms/submit`, {
+    const res = await fetch(`${BASE_URL}/forms/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params.toString(),
@@ -332,14 +333,14 @@ describe("Social App Mock Backend API Tests", () => {
     assert.equal(data.fields.age, "25");
   });
 
-  test("POST /api/forms/submit handles application/json submissions from JS code", async () => {
+  test("POST /forms/submit handles application/json submissions from JS code", async () => {
     const payload = {
       fullName: "Jane Doe",
       interests: ["coding", "design"],
       settings: { notifications: true, theme: "dark" },
     };
 
-    const res = await fetch(`${BASE_URL}/api/forms/submit`, {
+    const res = await fetch(`${BASE_URL}/forms/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -353,14 +354,14 @@ describe("Social App Mock Backend API Tests", () => {
     assert.deepEqual(data.fields.settings, { notifications: true, theme: "dark" });
   });
 
-  test("POST /api/forms/submit handles multipart/form-data with text fields and attached files", async () => {
+  test("POST /forms/submit handles multipart/form-data with text fields and attached files", async () => {
     const formData = new FormData();
     formData.append("title", "Project Proposal");
     formData.append("category", "Technology");
     const sampleDoc = new Blob(["sample document content"], { type: "text/plain" });
     formData.append("attachment", sampleDoc, "proposal.txt");
 
-    const res = await fetch(`${BASE_URL}/api/forms/submit`, {
+    const res = await fetch(`${BASE_URL}/forms/submit`, {
       method: "POST",
       body: formData,
     });
@@ -376,8 +377,8 @@ describe("Social App Mock Backend API Tests", () => {
     assert.equal(data.files[0].mimeType, "text/plain");
   });
 
-  test("GET /api/forms/submit with ?format=html renders visual HTML report", async () => {
-    const res = await fetch(`${BASE_URL}/api/forms/submit?name=TestUser&role=QA&format=html`);
+  test("GET /forms/submit with ?format=html renders visual HTML report", async () => {
+    const res = await fetch(`${BASE_URL}/forms/submit?name=TestUser&role=QA&format=html`);
     assert.equal(res.status, 200);
     assert.ok(res.headers.get("content-type")?.includes("text/html"));
     const html = await res.text();

@@ -112,7 +112,7 @@ export function createPostRouter({
       userId: currentUserId,
       title,
       body: body || "",
-      imageUrl: imageUrl || `https://picsum.photos/seed/${Date.now()}/600/350`,
+      imageUrl: imageUrl || null,
       likes: [],
       likesCount: 0,
       savedBy: [],

@@ -117,7 +117,7 @@ app.use(
   }),
 );
 
-app.use("/api", formRoutes);
+app.use("/", formRoutes);
 
 // ==========================================
 // 6. Start Server
